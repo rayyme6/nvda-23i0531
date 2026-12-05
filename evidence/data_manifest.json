@@ -1,0 +1,26 @@
+{
+  "source_sha256": "6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf",
+  "symbol": "NVDA",
+  "snapshots": [
+    {
+      "path": "data/nvda_initial.csv",
+      "rows": 1200,
+      "first_date": "2013-02-08",
+      "last_date": "2017-11-10",
+      "sha256": "ccc125eb4b677d7d6780618d9037185df99a30e39826ca21461aee9e22f5d546",
+      "md5": "64c054f7bf6063cec9fabaf2054d1186",
+      "size": 52651,
+      "canonical_sha256": "b39314e5116052f3498c4c1cad4e7812ba5a2c3f60dbbb70ea1234cc8ef186a9"
+    },
+    {
+      "path": "data/nvda.csv",
+      "rows": 1259,
+      "first_date": "2013-02-08",
+      "last_date": "2018-02-07",
+      "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+      "md5": "42b763422347afac23e5491c4f9b03a7",
+      "size": 55415,
+      "canonical_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8"
+    }
+  ]
+}

@@ -24,6 +24,15 @@ class Metrics:
         self.retrains = Counter('nvda_model_retrains_total', 'Retraining outcomes', ['outcome'], registry=r)
         self.latency = Histogram('nvda_prediction_latency_seconds', 'Event processing duration', registry=r)
         self.submission_failures = Counter('nvda_submission_failures_total', 'Failed prediction submissions', registry=r)
+        self.psi = Gauge('nvda_drift_psi', 'Population stability index against fitted reference', ['feature'], registry=r)
+        self.brier = Gauge('nvda_matured_brier', 'Mean Brier score of matured accepted predictions', registry=r)
+        self.baseline_brier = Gauge('nvda_matured_baseline_brier', 'Mean causal baseline Brier score on same outcomes', registry=r)
+        self.matured = Gauge('nvda_matured_predictions', 'Number of matured accepted predictions', registry=r)
+        self.pending = Gauge('nvda_retraining_pending', 'Pending or running retraining request', registry=r)
+        self.evidence_pending = Gauge('nvda_evidence_pending', 'Pending operational evidence records', registry=r)
+        from src.drift import WATCH
+        for feature in WATCH: self.psi.labels(feature=feature).set(float('nan'))
+        self.brier.set(float('nan')); self.baseline_brier.set(float('nan'))
         self.ready = Gauge('nvda_model_ready', 'Local model readiness', registry=r)
         for label in ('PREDICTED', 'ABSTAINED'):
             self.predictions.labels(status=label)
@@ -142,6 +151,8 @@ def create_app(settings=None, trainer=train_offline, replay_transport=None):
     def metrics():
         rt = app.state.runtime
         rt.model()
+        if rt.agent:
+            rt.agent.refresh_metrics()
         return Response(generate_latest(rt.metrics.registry), media_type=CONTENT_TYPE_LATEST)
 
     return app

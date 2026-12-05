@@ -2,7 +2,7 @@
   "uid": "nvda-ops",
   "title": "NVDA Operations",
   "schemaVersion": 38,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "time": {
     "from": "now-30m",
@@ -214,6 +214,162 @@
             "uid": "nvda-prom"
           },
           "legendFormat": "{{status}}{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Feature distribution PSI",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_drift_psi",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "{{feature}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Matured Brier score",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_matured_brier",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "Matured Brier score"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Matured baseline Brier",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_matured_baseline_brier",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "Matured baseline Brier"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Matured accepted predictions",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_matured_predictions",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "Matured accepted predictions"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Pending retraining",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_retraining_pending",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "Pending retraining"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Pending evidence uploads",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_evidence_pending",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nvda-prom"
+          },
+          "legendFormat": "Pending evidence uploads"
         }
       ]
     }

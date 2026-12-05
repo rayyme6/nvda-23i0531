@@ -66,6 +66,17 @@ class ReplayAgent:
             if row['receipt']:
                 self.rt.metrics.predictions.labels(status=json.loads(row['payload'])['status']).inc()
 
+    def refresh_metrics(self):
+        outcomes=self.state.outcomes()
+        self.rt.metrics.matured.set(len(outcomes))
+        self.rt.metrics.brier.set(sum(o['brier'] for o in outcomes)/len(outcomes) if outcomes else float('nan'))
+        self.rt.metrics.baseline_brier.set(sum(o['baseline_brier'] for o in outcomes)/len(outcomes) if outcomes else float('nan'))
+        self.rt.metrics.pending.set(int(bool(self.state.get('pending_retrain'))))
+        self.rt.metrics.evidence_pending.set(len(self.state.rows('evidence',pending=True)))
+        from src.drift import WATCH
+        last=self.state.get('last_drift',{})
+        for k in WATCH: self.rt.metrics.psi.labels(feature=k).set(last.get('psi',{}).get(k,float('nan')))
+
     def emit(self,event,action,outcome,details=None,version=None):
         self.rt.last_action=action
         payload={'schema_version':'1.0','roll_no':self.s.roll_no,'session_id':self.s.session_id,
@@ -192,6 +203,7 @@ class ReplayAgent:
 
     def drain_evidence(self):
         cutoff=self.state.get('evidence_cutoff')
+        if cutoff is not None and time.time()>=cutoff: return
         if time.time()<self.state.get('evidence_retry_at',0): return
         for row in self.state.rows('evidence',pending=True):
             if self.stop_event.is_set(): break
@@ -203,6 +215,8 @@ class ReplayAgent:
         while not self.stop_event.is_set():
             try: self.drain_evidence()
             except Exception: pass  # durable outbox retries on next iteration
+            cutoff=self.state.get('evidence_cutoff')
+            if self.state.get('finished') and cutoff is not None and time.time()>=cutoff: break
             self.stop_event.wait(1)
 
     def schedule_training(self,event,bars,trigger):
@@ -234,10 +248,10 @@ class ReplayAgent:
             self.rt.metrics.retrains.labels(outcome='promoted' if promoted else 'rejected').inc()
             self.state.put('pending_retrain',None)
         except InsufficientData as exc:
-            self.emit(event,'TRAIN','BLOCKED',{'reason':str(exc),'trigger_evidence_id':pending['trigger_evidence_id']})
+            self.emit(event,'TRAIN','BLOCKED',{'reason':str(exc),'trigger_evidence_id':pending['trigger_evidence_id'],'data_sha256':snapshot_sha256(bars),'label_cutoff':bars[-1]['date']})
         except Exception as exc:
             self.rt.metrics.retrains.labels(outcome='failed').inc()
-            self.emit(event,'TRAIN','FAILED',{'error':type(exc).__name__,'trigger_evidence_id':pending['trigger_evidence_id']})
+            self.emit(event,'TRAIN','FAILED',{'error':type(exc).__name__,'trigger_evidence_id':pending['trigger_evidence_id'],'data_sha256':snapshot_sha256(bars),'label_cutoff':bars[-1]['date']})
             # Keep pending; retry on new data rather than busy looping.
 
     def process(self,s):
@@ -246,6 +260,9 @@ class ReplayAgent:
         existing=self.state.row('prediction',event)
         if existing:
             self.attempt('prediction',existing,deadline)
+            history=self.state.get('history')
+            if history and history[-1]['date']==s['as_of']:
+                self.schedule_training(event,history,None)
             return
         if time.time()>=deadline: return
         start=time.monotonic()
@@ -275,6 +292,7 @@ class ReplayAgent:
                 model,manifest=None,None
             result=drift_check(merged,manifest,self.state.outcomes())
             drift=result['detected']
+            self.state.put('last_drift',result)
             self.rt.metrics.drift.set(int(drift))
             eid=self.emit(event,'DRIFT_CHECK','DETECTED' if drift else 'CLEAR',result,manifest['model_version'] if manifest else None)
             previous=self.state.get('signals',[])
@@ -339,6 +357,8 @@ class ReplayAgent:
                     self.emit(None,'VALIDATE','FAILED',{'raw_snapshot':raw,'phase':'FINISHED'})
                 else:
                     self.schedule_training(None,merged,None)
+                if self.state.get('evidence_cutoff') is None:
+                    self.state.put('evidence_cutoff',time.time()+600)
                 self.state.put('finished',True)
         try: interval=float(s.get('poll_seconds') or self.s.poll_seconds)
         except (ValueError,TypeError): interval=self.s.poll_seconds

@@ -11,6 +11,7 @@ import joblib
 import sklearn
 from src.data import snapshot_sha256
 from src.features import FEATURES
+from src.drift import reference_profile
 from src.model import fit_model, metrics, probabilities, training_rows
 
 MODEL_FAMILY = 'forest'
@@ -98,7 +99,7 @@ def evaluate_candidate(bars, incumbent=None, incumbent_manifest=None):
     fitting_bars = [b for b in bars if b['date'] <= cutoff]
     info = {'trained_through': cutoff, 'snapshot_through': str(bars[-1]['date']),
             'data_sha256': snapshot_sha256(bars), 'fitting_data_sha256': snapshot_sha256(fitting_bars),
-            'training_rows': len(train), 'validation_first': str(val.index[0]),
+            'training_rows': len(train), 'drift_reference': reference_profile(train), 'validation_first': str(val.index[0]),
             'validation_last_label': str(val.label_date.max()),
             'validation_metrics': candidate, 'baseline_metrics': baseline,
             'incumbent_metrics': old, 'quality_gate': decision}

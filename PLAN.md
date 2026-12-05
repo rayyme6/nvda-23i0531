@@ -67,3 +67,6 @@ Parallelized DevOps implementation while student MLflow dependencies download sl
 
 ## Evolution — autonomous replay agent
 CI run 47491852208 succeeded: 59 tests including real MLflow integration, Compose API/MLflow startup and restart, versioned GHCR push. Added replay worker, separate evidence outbox, durable state, canonical snapshot archive, drift checks and asynchronous tracked retraining. Added local HTTP contract tests; results pending CI. Next: verify agent tests and monitoring/adaptation, real Slack delivery, submission and prompt evidence.
+
+## Evolution — monitoring/adaptation
+Replay CI green: 68 tests and SHA image published. Freeze drift profile with fitted model; add measured gauges and dashboard queries, local fault injection plus actual MLflow adaptation fixtures. Full monitoring CI and approved Slack delivery pending verification.

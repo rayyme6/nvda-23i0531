@@ -13,7 +13,7 @@ jobs:
       - name: Build image
         run: docker build -t nvda-app:local .
       - name: Run tests in image
-        run: docker run --rm nvda-app:local python -m pytest -q
+        run: docker run --rm nvda-app:local python -m pytest -q -s
       - name: Validate Compose
         run: ROLL_NO=ci-test docker compose config --quiet
       - name: Smoke test Compose API and MLflow persistence
@@ -35,6 +35,13 @@ jobs:
             sleep 3
           done
           python -c 'import json; a=json.load(open("/tmp/ready-before.json")); b=json.load(open("/tmp/ready-after.json")); assert a["ready"] and b["ready"] and a["model_version"]==b["model_version"]; print("Persistent model version verified:", b["model_version"])'
+      - name: Smoke test complete monitoring stack and actual alert routing
+        env:
+          ROLL_NO: ci-test
+          DATA_MODE: offline
+        run: |
+          docker compose up --no-build -d
+          python -m scripts.verify_monitoring
       - name: Compose diagnostic logs
         if: always()
         run: ROLL_NO=ci-test docker compose ps && ROLL_NO=ci-test docker compose logs --tail=50 mlflow api

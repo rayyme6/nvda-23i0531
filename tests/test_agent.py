@@ -222,3 +222,89 @@ def test_replay_autostarts_in_api(tmp_path,market):
         assert client.get('/ready').status_code==200
         assert client.get('/prediction/latest').json()['status']=='PREDICTED'
         assert client.get('/agent/status').json()['last_event_id']==m.session()['event_id']
+
+
+def test_measured_distribution_drift_triggers_training(tmp_path,market):
+    import threading
+    from src.drift import drift_check
+    s,m,rt=setup(tmp_path,market)
+    # Artificial regime shift confined to local test fixtures.
+    m.bars=[dict(b) for b in m.bars]
+    for i in range(len(m.bars)-45,len(m.bars)):
+        b=dict(m.bars[i]); scale=2.0 if i%2 else .5
+        for k in ('open','high','low','close'): b[k]*=scale
+        b['high']*=1.8; b['low']*=.6; b['volume']*=5
+        m.bars[i]=b
+    started=threading.Event()
+    def blocked(*args):
+        from src.lifecycle import InsufficientData
+        started.set()
+        raise InsufficientData('fixture blocked training')
+    a=ReplayAgent(rt,transport=httpx.MockTransport(m),retrainer=blocked)
+    try:
+        a.step()
+        assert started.wait(5)
+        a.future.result(timeout=5)
+        measured=a.state.get('last_drift')
+        print('SHIFT_FIXTURE',json.dumps(measured,sort_keys=True))
+        assert 'distribution' in measured['signals']
+        assert measured['shifted_features']>=2
+        assert a.state.get('pending_retrain')
+        a.drain_evidence()
+        assert any(x['action']=='RETRAIN_REQUESTED' for x in m.evidence.values())
+        assert any(x['action']=='TRAIN' and x['outcome']=='BLOCKED' for x in m.evidence.values())
+    finally: a.close()
+
+
+@pytest.mark.parametrize('reject',[False,True])
+def test_automatic_tracked_adaptation(tmp_path,market,monkeypatch,reject):
+    pytest.importorskip('mlflow')
+    from src.tracking import train_tracked
+    from scripts.train import lineage_for
+    from src.runtime import train_replay
+    from src.lifecycle import ModelStore
+    import src.lifecycle as lifecycle
+    from sklearn.dummy import DummyClassifier
+    from src.features import FEATURES
+    monkeypatch.delenv('MLFLOW_TRACKING_URI',raising=False)
+    bars,_=market
+    bars=[dict(b) for b in bars]
+    # Extra session exists only in the mock server and is never visible to fitting.
+    bars.append(dict(bars[-1],date='2018-02-08'))
+    s=Settings('test-roll','replay',Path('data/nvda.csv'),tmp_path,
+               'http://local.test','local-test-token','local-mock',.05,750)
+    first=train_tracked(bars[:1200],s.model_root,lineage_for('data/nvda_initial.csv'),'fixture_initial')
+    assert first['promoted']
+    old=first['candidate']
+    rt=Runtime(s); m=MockMarket(bars)
+    m.i=1199
+    a=ReplayAgent(rt,transport=httpx.MockTransport(m),retrainer=train_replay)
+    try:
+        # Controlled synthetic matured forecast errors for a performance-drift trigger.
+        for i in range(20):
+            day=bars[1100+i]['date']
+            a.state.outcome('fixture-'+str(i),dict(event_id='fixture-'+str(i),target_date=day,
+                model_version=old['model_version'],truth=0,probability_up=.9,brier=.81,baseline_brier=.25))
+        a.step(); a.future.result(timeout=30)
+        assert a.state.get('pending_retrain')
+        assert rt.model()[1]['model_version']==old['model_version']
+        if reject:
+            def poor(name,rows):
+                return DummyClassifier(strategy='constant',constant=0).fit(rows[FEATURES],rows.label.astype(int))
+            monkeypatch.setattr(lifecycle,'fit_model',poor)
+        m.i=1258
+        a.step(); a.future.result(timeout=60)
+        assert a.state.get('pending_retrain') is None
+        actual=rt.model()[1]
+        assert (actual['model_version']==old['model_version'])==reject
+        a.refresh_metrics(); a.drain_evidence()
+        events=list(m.evidence.values())
+        assert any(x['action']=='TRAIN' and x['outcome']=='BLOCKED' for x in events)
+        assert any(x['action']=='QUALITY_CHECK' and x['outcome']==('FAIL' if reject else 'PASS') for x in events)
+        result=next(x for x in events if x['action']==('REJECT' if reject else 'PROMOTE'))
+        assert result['details']['serving_version']==actual['model_version']
+        print('ADAPTATION_FIXTURE',json.dumps(result,sort_keys=True))
+        # Actual serving artifact must be reloadable from persistent storage.
+        assert ModelStore(s.model_root).active()[1]['model_version']==actual['model_version']
+        assert rt.metrics.retrains.labels(outcome='rejected' if reject else 'promoted')._value.get()==1
+    finally: a.close()

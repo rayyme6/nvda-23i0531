@@ -1,0 +1,37 @@
+# Engineering decisions and risk register
+
+Status: initial proposals before implementation; thresholds and choices must be verified against development data and frozen before submission.
+
+| Decision | Alternative | Rationale / trade-off |
+|---|---|---|
+| FastAPI and a policy-driven Python agent | Flask, Airflow or LLM agent | Typed API contracts and lightweight continuous polling; explicit decisions are testable and require no paid services. Background training must not block polling. |
+| Logistic regression as initial candidate; compare shallow tree ensemble and causal frequency baseline | Deep neural network | CPU-friendly probability estimates, limited daily observations, lower complexity. Choose by chronological Brier score, not assumed superiority. |
+| Lagged returns, rolling volatility, price range and relative volume | Raw prices or future-derived indicators | Causal, scale-aware features may be more stable; rolling warm-up and missingness require explicit checks. |
+| Chronological train/validation/test splits with boundary label purge | Random split | Prevent future information and next-session label crossing into earlier partitions. Fit preprocessing only on training data. |
+| Strict OHLCV validation and authoritative snapshot reconciliation | Blind append or imputation | Reject unsafe snapshots and preserve corrections and raw evidence; avoid fabricating observations. |
+| DVC data snapshots and MLflow runs | Unversioned files and notebook output | Reproducible data lineage and actual candidate metrics; export or package artifacts for evaluator access. |
+| SQLite durable outbox and immutable model artifacts | In-memory event state | Exact-payload retries, restart safety and atomic serving pointer; single writer/transaction handling must be tested. |
+| Feature distribution drift plus matured prediction error monitoring | Fixed retraining schedule alone | Detect input and performance changes; proposed PSI and Brier monitoring require minimum samples and validated thresholds. Malformed data is a quality failure, not drift evidence. |
+| Background retraining and chronological candidate/incumbent comparison | Automatically deploy every candidate | Maintain timely service and reject degradation. Compare on identical unseen labeled examples; require finite probabilities, minimum support and a Brier-based gate. Final numeric criteria pending development evaluation. |
+| Docker Compose and Prometheus/Grafana/Alertmanager | Manual services or Kubernetes-first deployment | Reproducible required stack with persistent state and real Slack alert delivery; Kubernetes is optional bonus only. |
+
+## Risk register
+| Risk | Mitigation | Verification planned |
+|---|---|---|
+| Target leakage | Shift label by one observed session, drop unknown last target, purge split boundary | Feature and label tests |
+| Incorrect target date | Use instructor next_session, not calendar arithmetic | Weekend fixture |
+| Invalid or corrected bars | Strict validation, archive originals, reconcile latest authoritative window | Invalid OHLC, duplicate, repaired snapshot tests |
+| Timeout or duplicate prediction | Persist exact payload before POST; retry within deadline; store receipt | Mock timeout/restart/conflict tests |
+| Retraining blocks event processing | Separate worker; serving incumbent remains available | Concurrent replay test |
+| Poor candidate or insufficient labels | Fixed measurable gate, retain incumbent, persist blocked request and resume | Promotion/rejection/blocked tests |
+| Drift false positives | Minimum windows and alert deduplication; evaluate on development fixtures | Stable and shifted synthetic fixture tests |
+| Secret exposure | Private .env, ignored secrets, redacted logs, CI registry credentials | Git and log inspection |
+| Lost artifacts | Persistent volumes, SHA-256 manifests, accessible DVC cache and MLflow export | Restart and fresh retrieval tests |
+| Missing operational evidence | Separate durable evidence outbox, real Slack delivery check | Receipt and alert test evidence |
+| Deadline overruns | Prioritize mandatory functionality; reserve time for integration and submission | Milestone review |
+
+## Debugging and decision evolution
+Record each actual issue with date, symptom, reproduction, root cause, fix, verification result and commit reference. No bugs or successful tests are claimed at this stage.
+
+## Limitations
+Daily NVDA direction is noisy; probability estimates are uncertain and do not guarantee returns. Model and drift choices remain hypotheses until evaluated. The system is for simulated research, not trading.

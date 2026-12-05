@@ -1,0 +1,99 @@
+{
+  "features": [
+    "ret1",
+    "ret5",
+    "ret20",
+    "volatility5",
+    "volatility20",
+    "range_pct",
+    "intraday",
+    "overnight",
+    "volume_relative",
+    "up60"
+  ],
+  "selection_rule": "lowest validation Brier among supervised models",
+  "splits": {
+    "train": {
+      "n": 741,
+      "first_feature_date": "2013-03-11",
+      "last_feature_date": "2016-02-17",
+      "last_label_date": "2016-02-18"
+    },
+    "validation": {
+      "n": 247,
+      "first_feature_date": "2016-02-19",
+      "last_feature_date": "2017-02-09",
+      "last_label_date": "2017-02-10"
+    },
+    "test": {
+      "n": 248,
+      "first_feature_date": "2017-02-13",
+      "last_feature_date": "2018-02-06",
+      "last_label_date": "2018-02-07"
+    },
+    "pretest_refit": {
+      "n": 989,
+      "first_feature_date": "2013-03-11",
+      "last_feature_date": "2017-02-09",
+      "last_label_date": "2017-02-10"
+    }
+  },
+  "validation": {
+    "baseline60": {
+      "n": 247,
+      "accuracy": 0.5587044534412956,
+      "balanced_accuracy": 0.4916059870550162,
+      "brier": 0.24825461088618986,
+      "coverage": 1,
+      "up_fraction": 0.582995951417004
+    },
+    "logistic": {
+      "n": 247,
+      "accuracy": 0.4777327935222672,
+      "balanced_accuracy": 0.5023260517799353,
+      "brier": 0.2546378171455729,
+      "coverage": 1,
+      "up_fraction": 0.582995951417004
+    },
+    "forest": {
+      "n": 247,
+      "accuracy": 0.5182186234817814,
+      "balanced_accuracy": 0.49696601941747576,
+      "brier": 0.24822999949340172,
+      "coverage": 1,
+      "up_fraction": 0.582995951417004
+    }
+  },
+  "selected": "forest",
+  "test": {
+    "forest": {
+      "n": 248,
+      "accuracy": 0.5443548387096774,
+      "balanced_accuracy": 0.4832305958772453,
+      "brier": 0.24974315416735152,
+      "coverage": 1,
+      "up_fraction": 0.5685483870967742
+    },
+    "baseline60": {
+      "n": 248,
+      "accuracy": 0.5403225806451613,
+      "balanced_accuracy": 0.4886988798303175,
+      "brier": 0.24989471326164878,
+      "coverage": 1,
+      "up_fraction": 0.5685483870967742
+    }
+  },
+  "test_brier_skill": 0.0006064917993625629,
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "versions": {
+    "sklearn": "1.8.0",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5"
+  },
+  "offline_smoke_prediction": {
+    "as_of": "2018-02-07",
+    "direction": "UP",
+    "probability_up": 0.6195972439325247
+  },
+  "offline_trained_through": "2018-02-07"
+}

@@ -1,0 +1,12 @@
+Sat Dec  5 08:51:47 AM UTC 2026
+
+# Funnel on:
+#     - https://rayyan-g551jw.tailadd8a7.ts.net
+
+https://rayyan-g551jw.tailadd8a7.ts.net (Funnel on)
+|-- / proxy http://127.0.0.1:8088
+
+
+{"status":"ok","roll_no":"23i0531"}
+{"ready":true,"model_version":"nvda-a0f08c41e1a745cbb67151b9506d3dfc"}
+{"as_of":"2018-02-07","direction":"UP","probability_up":0.6177840364983288,"mode":"offline","model_version":"nvda-a0f08c41e1a745cbb67151b9506d3dfc","trained_through":"2017-11-08"}

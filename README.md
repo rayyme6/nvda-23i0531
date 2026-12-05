@@ -10,7 +10,7 @@ Requirements: Docker Engine, Docker Compose, Git. From repository root:
 
 Default offline mode needs no central credentials. The build restores both verified DVC snapshots from Git-packaged content-addressed objects. The app and MLflow server share the same pinned Python image. The app automatically loads a persisted model or trains and tracks a bootstrap version using the development data. MLflow uses a separate persistent SQLite database and artifact volume.
 
-**Current milestone:** offline inspection API and autonomous replay agent implemented. Replay starts automatically with valid connection configuration; use local fixtures only until the instructor's later session. Docker boot, registry publication, mock replay and actual Slack delivery must be verified.
+Replay starts automatically when `DATA_MODE=replay`, `MARKET_API_URL`, `MARKET_API_TOKEN` and `SESSION_ID` are configured. Use offline mode and local fixtures during development. Keep runtime credentials in `.env`. The [CI monitoring log](evidence/ci_monitoring.txt) records image publication, Compose startup and persistence, and the local Alertmanager route. The Slack delivery check requires the approved webhook.
 
 ## Inspect
 
@@ -42,7 +42,10 @@ Grafana initial username admin; change GRAFANA_ADMIN_PASSWORD in private .env. S
     python -m scripts.verify_data
     python -m pytest -q
     python -m scripts.evaluate
-    python -m scripts.train --demo
-    python -m scripts.verify_lifecycle
+    python -m scripts.verify_lifecycle --exports-only
+    python -m scripts.train --demo --root evidence/lifecycle-repeat
+    python -m scripts.verify_lifecycle --root evidence/lifecycle-repeat
 
-See [data](docs/data.md), [ML design](docs/ml.md), [lifecycle](docs/lifecycle.md), [deployment](docs/deployment.md), [plan](PLAN.md), and [decisions](DECISIONS.md). The historical test shows only marginal probability skill. Private replay performance is unknown. Model outputs are uncertain.
+The service validates and archives visible NVDA bars, produces a probability from the active model, and records each submission and receipt in durable replay state. Drift analysis can queue tracked background retraining. Only a candidate that passes the quality gate becomes the active model. See [data](docs/data.md), [ML design](docs/ml.md), [lifecycle](docs/lifecycle.md), [replay](docs/replay.md), [monitoring](docs/monitoring.md), [deployment](docs/deployment.md), [plan](PLAN.md), and [decisions](DECISIONS.md).
+
+Historical testing showed marginal probability skill. Forecasts depend on timely valid bars, and distribution shifts can degrade accuracy before there are enough matured labels to evaluate a replacement. The service does not guarantee returns. See [submission.json](submission.json) for the grading artifact locations and [challenge.md](challenge.md) for the individualized exercise status.

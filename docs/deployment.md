@@ -16,9 +16,9 @@ Copy .env.example to private .env if it does not exist. Set DATA_MODE=offline du
     make verify
     curl -fsS http://localhost:8000/prediction/preview
 
-Inspect Prometheus targets for api and alertmanager; Grafana provisions the NVDA Operations dashboard. Replay metrics are initialized to zero before events; the agent will wire real event observations next. Slack delivery must be independently verified with a real alert and redacted evidence.
+Inspect Prometheus targets for API and Alertmanager. Grafana provisions the NVDA Operations dashboard. The replay listener updates metrics from actual validation, predictions, drift and retraining. See [monitoring](monitoring.md) for the Slack verification procedure.
 
-For a persistence check, record model_version from /ready, run docker compose down and then docker compose up -d, wait for health and verify the version is unchanged. Never delete the named volumes during the assessed replay. To export model evidence from a running stack: docker compose cp api:/evidence/lifecycle evidence/compose-lifecycle (only commit reviewed, nonsecret artifacts).
+For a persistence check, record `model_version` from `/ready`, run `docker compose down` and then `docker compose up -d`, wait for health and verify the version is unchanged. Preserve named volumes during assessed replay. With the default evidence path, export model evidence from a running stack with `docker compose cp api:/evidence/lifecycle evidence/compose-lifecycle`. Compose mounts the evidence volume at `EVIDENCE_PATH` when that setting is provided.
 
 ## CI and image
 Every push/PR builds the image and runs the tests inside it; successful main pushes publish ghcr.io/<lowercase owner/repo>:sha-<full commit SHA> and latest. GitHub-provided GITHUB_TOKEN authenticates, not a repository secret. Registry package visibility is controlled by GitHub; if private the evaluator requires read access. The workflow is not proof of successful publication until a green run and package tag exist.
@@ -26,4 +26,4 @@ Every push/PR builds the image and runs the tests inside it; successful main pus
 To avoid repeating a slow local dependency download after a successful image publication, set NVDA_APP_IMAGE in .env to the exact published tag, then docker compose pull api mlflow alert-config and docker compose up --no-build -d. If image access requires authentication, use your own authorized GitHub registry login without committing credentials. The mandatory docker compose up --build -d path remains supported.
 
 ## Evidence status
-Sandbox restored both packaged data objects, verified actual offline API endpoints with a real fitted model and injected startup trainer, and ran 58 tests successfully. Docker daemon and MLflow unavailable in sandbox. CI was queued; Compose boot, registry publication and real tracking integration must be verified. The extra MLflow integration test is skipped only where MLflow is absent; image installs MLflow so CI exercises real two-snapshot runs. Replay mode deliberately reports not implemented until agent integration, so do not claim unattended replay or operational monitoring from this milestone.
+GitHub Actions run `47493122157` passed 74 tests, including MLflow integration and local replay, brought up the full stack, verified that the serving model survived an API restart, and queried every provisioned dashboard panel. Prometheus fired an API outage alert and Alertmanager received it using the local route. The run published a commit-tagged GHCR image. See [the recorded CI output](../evidence/ci_monitoring.txt).

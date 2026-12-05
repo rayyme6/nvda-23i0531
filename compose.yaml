@@ -29,12 +29,12 @@ services:
       SESSION_ID: ${SESSION_ID:-}
       POLL_SECONDS: ${POLL_SECONDS:-5}
       BARS_LIMIT: ${BARS_LIMIT:-750}
-      EVIDENCE_PATH: /evidence
+      EVIDENCE_PATH: ${EVIDENCE_PATH:-/evidence}
       MLFLOW_TRACKING_URI: http://mlflow:5000
     ports:
       - "8000:8000"
     volumes:
-      - app-evidence:/evidence
+      - app-evidence:${EVIDENCE_PATH:-/evidence}
     depends_on:
       mlflow:
         condition: service_healthy

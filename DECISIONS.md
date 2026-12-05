@@ -77,3 +77,9 @@ Daily NVDA direction is noisy; probability estimates are uncertain and do not gu
 
 ## Monitoring engineering
 Freeze fitted quantile bins and counts in candidate manifest so corrected market history cannot rewrite the reference. PSI threshold 0.25 across >=2 features with 120 reference/30 recent independent samples and 0.5 pseudocount; active-model matured Brier excess >=0.05 over 20 outcomes. NaN denotes unavailable measurements. Fixed thresholds are engineering heuristics, not proven statistical significance. Added independent local distribution shift and synthetic matured-error fixtures, actual MLflow adaptation promotion/rejection and blocked resume. CI 47492589935 passed 68 tests; new tests and full stack check pending. Real Slack destination must be provided locally; no delivery fabricated.
+
+## Submission verification and AI reflection
+
+The assistant first attempted the test suite in the existing host virtual environment. Collection failed because HTTPX was absent and the installed FastAPI and Starlette differed from the deployment pins. GitHub Actions provided the relevant comparison by building from the pinned requirements and running all 74 tests. Its job log also confirmed Compose persistence, all 14 dashboard queries, the local Alertmanager route and GHCR publication. The local MLflow export was checked independently by downloading both tracked artifacts, comparing their hashes and reloading the selected model.
+
+`prompts.jsonl` quotes the available assistant conversation. Its timestamps record when the entries were written. Earlier lab turns require the original transcript to expand the log.

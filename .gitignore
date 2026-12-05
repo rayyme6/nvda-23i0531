@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 /nvda-data-stage.zip
 /evidence/lifecycle/mlruns/
+/evidence/lifecycle-repeat/
+/evidence/runtime/

@@ -1,0 +1,13 @@
+{
+  "roll_no": "23i0531",
+  "repo_url": "https://github.com/rayyme6/MLOPs-Activity-23i0531-B",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "make test",
+  "train_command": "make train",
+  "evidence_path": "evidence/",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/lifecycle/model_manifest.json",
+  "ci_workflow_path": ".github/workflows/ci.yml",
+  "challenge_path": "challenge.md"
+}

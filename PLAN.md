@@ -64,3 +64,6 @@ Added fixed chronological candidate quality gate, immutable hash-verified model 
 
 ## Evolution — deployment foundation
 Parallelized DevOps implementation while student MLflow dependencies download slowly. Offline FastAPI inspection service, shared Python image, verified packaged dataset restore, Compose services, monitoring provisioning and GitHub Actions GHCR workflow added. Sandbox restored both data objects and passed 58 API/core tests; CI queued. Actual Compose boot, MLflow integration and image publication still need verification. Replay agent and measured adaptation remain separate next work.
+
+## Evolution — autonomous replay agent
+CI run 47491852208 succeeded: 59 tests including real MLflow integration, Compose API/MLflow startup and restart, versioned GHCR push. Added replay worker, separate evidence outbox, durable state, canonical snapshot archive, drift checks and asynchronous tracked retraining. Added local HTTP contract tests; results pending CI. Next: verify agent tests and monitoring/adaptation, real Slack delivery, submission and prompt evidence.

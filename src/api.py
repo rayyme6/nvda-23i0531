@@ -69,7 +69,7 @@ class Runtime:
             log.error('Offline initialization failed (%s)', type(exc).__name__)
 
 
-def create_app(settings=None, trainer=train_offline):
+def create_app(settings=None, trainer=train_offline, replay_transport=None):
     @asynccontextmanager
     async def lifespan(app):
         runtime = Runtime(settings or Settings.from_env())
@@ -78,7 +78,7 @@ def create_app(settings=None, trainer=train_offline):
         if runtime.settings.mode == 'replay':
             from src.agent import ReplayAgent
             from src.runtime import train_replay
-            runtime.agent = ReplayAgent(runtime, trainer=trainer, retrainer=train_replay)
+            runtime.agent = ReplayAgent(runtime, transport=replay_transport, trainer=trainer, retrainer=train_replay)
             runtime.agent.start()
         try:
             yield

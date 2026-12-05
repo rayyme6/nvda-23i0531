@@ -172,6 +172,8 @@ class ReplayAgent:
             error=type(exc).__name__
         status=response.status_code if response is not None else None
         self.state.result(kind,row['id'],receipt,terminal,time.time()+retry_delay(response))
+        if kind=='evidence' and status==429:
+            self.state.put('evidence_retry_at',time.time()+retry_delay(response))
         record={'timestamp_utc':utc(),'payload':payload,'http_status':status,'receipt':receipt,'error':error}
         if kind=='prediction':
             record.update(roll_no=self.s.roll_no,session_id=self.s.session_id,event_id=payload['event_id'],attempt_no=attempt)
@@ -190,10 +192,12 @@ class ReplayAgent:
 
     def drain_evidence(self):
         cutoff=self.state.get('evidence_cutoff')
+        if time.time()<self.state.get('evidence_retry_at',0): return
         for row in self.state.rows('evidence',pending=True):
             if self.stop_event.is_set(): break
             if cutoff is not None and time.time()>=cutoff: break
             self.attempt('evidence',row,cutoff)
+            if time.time()<self.state.get('evidence_retry_at',0): break
 
     def evidence_loop(self):
         while not self.stop_event.is_set():
@@ -349,6 +353,13 @@ class ReplayAgent:
             self.future=self.pool.submit(self.bootstrap)
         while not self.stop_event.is_set() and not self.state.get('finished',False):
             try: interval=self.step()
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code in (401,403):
+                    self.rt.state='AUTH_ERROR'
+                    self.emit(self.rt.last_event_id,'ERROR','AUTH_ERROR',{'http_status':exc.response.status_code})
+                    break
+                self.emit(self.rt.last_event_id,'ERROR','POLL_FAILED',{'http_status':exc.response.status_code})
+                interval=self.s.poll_seconds
             except Exception as exc:
                 self.emit(self.rt.last_event_id,'ERROR','POLL_FAILED',{'error':type(exc).__name__})
                 interval=self.s.poll_seconds

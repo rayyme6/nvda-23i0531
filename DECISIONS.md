@@ -49,3 +49,9 @@ Daily NVDA direction is noisy; probability estimates are uncertain and do not gu
 - Used chronological 60/20/20 with two boundary purges and train-only scaling for logistic. Prefix invariance and future perturbation tests passed; target ties DOWN and latest label unknown. Fixed seed 42.
 - Compared regularized logistic and shallow forest to causal 60-transition baseline. Forest validation Brier 0.248230 vs logistic 0.254638 and baseline 0.248255; selected forest before test. Pretest refit used 989 matured rows. Test Brier 0.249743 vs 0.249895 baseline, skill 0.00060649 fraction, accuracy 54.44%, balanced accuracy 48.32%. Improvement is marginal, not evidence of robust market prediction. Keep test untouched for selection and report weakness; no claims about private replay.
 - 45 tests passed in 1.74s in execution environment with pinned packages. Code commit 43dc8fb; evaluation and tests 22304b9. Full-data offline smoke prediction is distinct from holdout metrics, not a submitted replay forecast. Actual artifact registration and serving lifecycle remain pending.
+
+## Local dependency compatibility — 2026-12-05
+- Symptom: pip install -r requirements.txt failed with no matching distribution for numpy==2.3.5 on the student's environment.
+- Fix: pin numpy==2.2.6, pandas==2.2.3 and scikit-learn==1.7.2 for Python 3.10 compatibility (commit 179a705).
+- Verification: student's screenshot shows successful evaluation, unchanged displayed Brier skill and offline prediction, and successful GitHub push. The pytest summary is not visible in this screenshot; capture a fresh local test log to verify it separately.
+- Use the updated requirements.txt for later container and lifecycle work.

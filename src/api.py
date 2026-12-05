@@ -1,4 +1,4 @@
-"""Local inspection API; the replay worker is added in the next milestone."""
+"""Local inspection API and automatic replay worker startup."""
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -38,11 +38,14 @@ class Runtime:
         self.metrics = Metrics()
         self.state = 'STARTING'
         self.last_action = None
+        self.last_event_id = None
+        self.last_receipt_id = None
+        self.agent = None
 
     def model(self):
         try:
             model, manifest = self.store.active()
-            self.metrics.ready.set(int(model is not None and self.state == 'OFFLINE_READY'))
+            self.metrics.ready.set(int(model is not None and self.state in ('OFFLINE_READY','WAITING','OPEN','CLOSED','FINISHED')))
             return model, manifest
         except Exception:
             self.metrics.ready.set(0)
@@ -50,7 +53,8 @@ class Runtime:
 
     def initialize(self, trainer):
         if self.settings.mode == 'replay':
-            self.state = 'REPLAY_NOT_IMPLEMENTED'
+            self.settings.evidence.mkdir(parents=True, exist_ok=True)
+            self.state = 'WAITING'
             return
         try:
             self.settings.evidence.mkdir(parents=True, exist_ok=True)
@@ -71,7 +75,16 @@ def create_app(settings=None, trainer=train_offline):
         runtime = Runtime(settings or Settings.from_env())
         app.state.runtime = runtime
         await asyncio.to_thread(runtime.initialize, trainer)
-        yield
+        if runtime.settings.mode == 'replay':
+            from src.agent import ReplayAgent
+            from src.runtime import train_replay
+            runtime.agent = ReplayAgent(runtime, trainer=trainer, retrainer=train_replay)
+            runtime.agent.start()
+        try:
+            yield
+        finally:
+            if runtime.agent:
+                await asyncio.to_thread(runtime.agent.close)
 
     app = FastAPI(title='NVDA Market Intelligence', lifespan=lifespan)
 
@@ -83,13 +96,25 @@ def create_app(settings=None, trainer=train_offline):
     def ready():
         rt = app.state.runtime
         model, manifest = rt.model()
-        ok = model is not None and rt.state == 'OFFLINE_READY'
+        ok = model is not None and rt.state in ('OFFLINE_READY','WAITING','OPEN','CLOSED','FINISHED')
         return JSONResponse({'ready': ok, 'model_version': manifest['model_version'] if manifest else None},
                             status_code=200 if ok else 503)
 
     @app.get('/prediction/latest')
     def latest():
         path = app.state.runtime.settings.evidence / 'latest_prediction.json'
+        rt = app.state.runtime
+        if rt.agent:
+            event = rt.last_event_id
+            row = rt.agent.state.row('prediction', event) if event else None
+            if row and row['attempts']:
+                import json
+                return json.loads(row['payload'])
+            rows = [r for r in rt.agent.state.rows('prediction') if r['attempts']]
+            if rows:
+                import json
+                return json.loads(rows[-1]['payload'])
+            raise HTTPException(404, 'no attempted prediction in current session')
         if not path.exists():
             raise HTTPException(404, 'no attempted prediction')
         return read_json(path)
@@ -109,9 +134,9 @@ def create_app(settings=None, trainer=train_offline):
     def status():
         rt = app.state.runtime
         _, manifest = rt.model()
-        return {'roll_no': rt.settings.roll_no, 'last_event_id': None, 'state': rt.state,
+        return {'roll_no': rt.settings.roll_no, 'last_event_id': rt.last_event_id, 'state': rt.state,
                 'last_action': rt.last_action, 'model_version': manifest['model_version'] if manifest else None,
-                'drift_detected': False, 'last_receipt_id': None}
+                'drift_detected': bool(rt.agent.state.get('signals',[])) if rt.agent else False, 'last_receipt_id': rt.last_receipt_id}
 
     @app.get('/metrics')
     def metrics():

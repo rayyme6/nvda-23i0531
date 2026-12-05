@@ -58,6 +58,10 @@ class ReplayAgent:
         self.rt.last_event_id=self.state.get('last_event_id')
         self.rt.last_receipt_id=self.state.get('last_receipt_id')
         self.rt.metrics.drift.set(int(bool(self.state.get('signals',[]))))
+        pending=self.state.get('pending_retrain')
+        if pending:
+            pending.pop('last_attempt_hash',None)
+            self.state.put('pending_retrain',pending)
         for row in self.state.rows('prediction'):
             if row['receipt']:
                 self.rt.metrics.predictions.labels(status=json.loads(row['payload'])['status']).inc()
@@ -99,8 +103,9 @@ class ReplayAgent:
         folder.mkdir(exist_ok=True)
         # UUID prevents a later correction or repeated fetch from overwriting evidence.
         path=folder/(uuid.uuid4().hex+'.json')
+        import os
         with path.open('wb') as f:
-            f.write(response.content); f.flush()
+            f.write(response.content); f.flush(); os.fsync(f.fileno())
         return str(path.relative_to(self.s.evidence))
 
     def fetch(self,s,deadline=None):
@@ -108,10 +113,12 @@ class ReplayAgent:
         event=s.get('event_id')
         raw=self.archive(response,event)
         self.emit(event,'FETCH','RECEIVED',{'raw_snapshot':raw})
-        obj=response.json()
+        try: obj=response.json()
+        except ValueError: return None,raw
+        if not isinstance(obj,dict): return None,raw
         if any(obj.get(k)!=s.get(k) for k in ('session_id','event_id','as_of')):
             self.emit(event,'FETCH','IDENTITY_MISMATCH',{'raw_snapshot':raw})
-            return None,raw
+            return None,None
         return obj.get('bars'),raw
 
     def history(self,bars,as_of):
@@ -239,7 +246,7 @@ class ReplayAgent:
         if time.time()>=deadline: return
         start=time.monotonic()
         bars,raw=self.fetch(s,deadline)
-        if bars is None:
+        if raw is None:
             # A changed event identity is not a prediction decision.
             return
         digest=None; reason='OK'; prediction=None; manifest=None; drift=False
@@ -276,14 +283,15 @@ class ReplayAgent:
                 else:
                     self.emit(event,'RETRAIN_REQUESTED','COALESCED',{'trigger_evidence_id':eid,'pending':existing_pending})
             self.state.put('signals',result['signals'])
-            if model is None: reason='MODEL_UNAVAILABLE'
+            if model is None:
+                reason='MODEL_UNAVAILABLE'
+                if self.future is None or self.future.done(): self.future=self.pool.submit(self.bootstrap)
             else:
                 try:
                     prediction=predict_latest(model,merged)
                     base=float(latest_features(merged).up60.iloc[0])
                     self.state.put('baseline:'+event,base)
                 except ValueError: reason='INSUFFICIENT_DATA'
-            self.schedule_training(event,merged,eid)
         if reason!='OK':
             prediction=None
         payload={'schema_version':'1.0','roll_no':self.s.roll_no,'session_id':self.s.session_id,'event_id':event,
@@ -299,6 +307,8 @@ class ReplayAgent:
         row=self.state.enqueue('prediction',event,payload)
         self.attempt('prediction',row,deadline)
         self.rt.metrics.latency.observe(time.monotonic()-start)
+        if reason!='INVALID_DATA':
+            self.schedule_training(event,merged,None)
 
     def step(self):
         if time.time()<self.state.get('get_retry_at',0): return self.s.poll_seconds
@@ -306,6 +316,9 @@ class ReplayAgent:
         phase=s['phase']; self.rt.state=phase
         if phase=='OPEN':
             self.process(s)
+        elif phase=='WAITING':
+            if self.rt.model()[0] is None and (self.future is None or self.future.done()):
+                self.future=self.pool.submit(self.bootstrap)
         elif phase=='CLOSED':
             row=self.state.row('prediction',s.get('event_id'))
             if row and row['attempts'] and not row['receipt'] and not row['terminal']:
@@ -313,7 +326,7 @@ class ReplayAgent:
                 self.attempt('prediction',row)
         elif phase=='FINISHED':
             bars,raw=self.fetch(s)
-            if bars is not None:
+            if raw is not None:
                 try:
                     merged=self.history(bars,s['as_of'])
                     self.settle(merged)
@@ -340,7 +353,10 @@ class ReplayAgent:
                 self.emit(self.rt.last_event_id,'ERROR','POLL_FAILED',{'error':type(exc).__name__})
                 interval=self.s.poll_seconds
             self.stop_event.wait(interval)
-        if self.state.get('finished',False): self.rt.state='FINISHED'
+        if self.state.get('finished',False):
+            self.rt.state='FINISHED'
+            history=self.state.get('history')
+            if history: self.schedule_training(None,history,None)
 
     def start(self):
         self.worker=threading.Thread(target=self.run,daemon=True,name='replay-poll')

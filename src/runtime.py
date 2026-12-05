@@ -59,3 +59,19 @@ def train_offline(settings, force_check=True):
             return {'status': 'unchanged_data', 'serving_version': old['model_version']}
         return train_tracked(bars, settings.model_root, lineage_for(settings.dataset),
                              'offline_update' if old else 'offline_bootstrap')
+
+def train_replay(bars, settings, pending):
+    """Train from a verified, immutable visible snapshot only; one writer per volume."""
+    from src.tracking import train_tracked
+    from src.lifecycle import atomic_json
+    if settings.mode != 'replay':
+        raise ValueError('replay training requires replay mode')
+    digest = snapshot_sha256(bars)
+    archive = settings.evidence / 'training_snapshots' / (digest + '.json')
+    atomic_json(archive, bars)
+    with (settings.evidence / 'lifecycle.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return train_tracked(bars, settings.model_root,
+            {'snapshot_path':str(archive.relative_to(settings.evidence)), 'canonical_sha256':digest,
+             'source':'authoritative_replay', 'trigger_evidence_id':pending['trigger_evidence_id']},
+            'replay_drift')

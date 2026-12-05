@@ -10,7 +10,7 @@ Requirements: Docker Engine, Docker Compose, Git. From repository root:
 
 Default offline mode needs no central credentials. The build restores both verified DVC snapshots from Git-packaged content-addressed objects. The app and MLflow server share the same pinned Python image. The app automatically loads a persisted model or trains and tracks a bootstrap version using the development data. MLflow uses a separate persistent SQLite database and artifact volume.
 
-**Current milestone:** offline inspection API and deployment configuration implemented; replay agent and drift/adaptation integration are pending. Do not start replay against instructor infrastructure during development. Docker boot and GHCR publication must be verified with actual results.
+**Current milestone:** offline inspection API and autonomous replay agent implemented. Replay starts automatically with valid connection configuration; use local fixtures only until the instructor's later session. Docker boot, registry publication, mock replay and actual Slack delivery must be verified.
 
 ## Inspect
 

@@ -12,6 +12,14 @@ Default offline mode needs no central credentials. The build restores both verif
 
 Replay starts automatically when `DATA_MODE=replay`, `MARKET_API_URL`, `MARKET_API_TOKEN` and `SESSION_ID` are configured. Use offline mode and local fixtures during development. Keep runtime credentials in `.env`. The [CI monitoring log](evidence/ci_monitoring.txt) records image publication, Compose startup and persistence, and the local Alertmanager route. Actual Slack firing and resolved notifications were verified locally; see [verification output](evidence/monitoring_slack.txt) and [Slack screenshot](evidence/slack_notification.png). The webhook remains private.
 
+## Public inspection deployment
+
+- [Health](https://rayyan-g551jw.tailadd8a7.ts.net/health)
+- [Model readiness](https://rayyan-g551jw.tailadd8a7.ts.net/ready)
+- [Offline prediction preview](https://rayyan-g551jw.tailadd8a7.ts.net/prediction/preview)
+
+The existing Compose deployment is exposed through an allowlisted local proxy and Tailscale Funnel. Successful HTTPS responses were recorded on 2026-12-05 at 08:51:47 UTC in [deployment evidence](evidence/public_deployment.txt); the student subsequently reported all endpoints working. Continuous seven-day uptime is not yet established. The host must remain powered and connected; see [availability](docs/availability.md). Preview is historical offline inference, not live replay. Management interfaces and replay logs are not exposed by the proxy.
+
 ## Inspect
 
     docker compose ps

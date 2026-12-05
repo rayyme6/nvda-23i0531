@@ -1,0 +1,65 @@
+{
+  "timestamp_utc": "2026-12-05T08:08:27.395874+00:00",
+  "dashboard": "NVDA Operations",
+  "queries_verified": [
+    {
+      "panel": "Data quality failures",
+      "query": "increase(nvda_data_validation_failures_total[5m])"
+    },
+    {
+      "panel": "Drift state",
+      "query": "nvda_drift_detected"
+    },
+    {
+      "panel": "Accepted predictions",
+      "query": "sum by (status) (nvda_predictions_total)"
+    },
+    {
+      "panel": "Submission failures",
+      "query": "increase(nvda_submission_failures_total[5m])"
+    },
+    {
+      "panel": "Event latency p95 (seconds)",
+      "query": "histogram_quantile(0.95, sum by (le) (rate(nvda_prediction_latency_seconds_bucket[5m])))"
+    },
+    {
+      "panel": "Retraining outcomes",
+      "query": "sum by (outcome) (nvda_model_retrains_total)"
+    },
+    {
+      "panel": "Model ready",
+      "query": "nvda_model_ready"
+    },
+    {
+      "panel": "API scrape availability",
+      "query": "up{job=\"nvda-api\"}"
+    },
+    {
+      "panel": "Feature distribution PSI",
+      "query": "nvda_drift_psi"
+    },
+    {
+      "panel": "Matured Brier score",
+      "query": "nvda_matured_brier"
+    },
+    {
+      "panel": "Matured baseline Brier",
+      "query": "nvda_matured_baseline_brier"
+    },
+    {
+      "panel": "Matured accepted predictions",
+      "query": "nvda_matured_predictions"
+    },
+    {
+      "panel": "Pending retraining",
+      "query": "nvda_retraining_pending"
+    },
+    {
+      "panel": "Pending evidence uploads",
+      "query": "nvda_evidence_pending"
+    }
+  ]
+}
+Prometheus NVDAAPIUnavailable firing; Alertmanager received active alert.
+{"slack_notification_counters_before": {"total": 2.0, "failed": 0.0}, "after": {"total": 3.0, "failed": 0.0}, "note": "Confirm the matching message in the approved Slack channel."}
+API restarted and ready.

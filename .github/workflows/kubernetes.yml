@@ -1,0 +1,56 @@
+name: Kubernetes bonus - offline deployment and scaling
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'k8s/**'
+      - 'scripts/verify_kubernetes.sh'
+      - '.github/workflows/kubernetes.yml'
+      - 'src/**'
+      - 'Dockerfile'
+      - 'requirements.txt'
+permissions:
+  contents: read
+jobs:
+  kind-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned kind and matching kubectl
+        run: |
+          curl -fsSLo /tmp/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.27.0/kind-linux-amd64
+          sudo install -m 0755 /tmp/kind /usr/local/bin/kind
+          curl -fsSLo /tmp/kubectl https://dl.k8s.io/release/v1.32.2/bin/linux/amd64/kubectl
+          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
+          kind version
+          kubectl version --client
+      - name: Build exact source image
+        run: docker build -t nvda-app:bonus .
+      - name: Create disposable single-node Kubernetes cluster
+        run: |
+          kind create cluster --name nvda-bonus --image kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f --wait 180s
+          kind load docker-image nvda-app:bonus --name nvda-bonus
+          kubectl get nodes -o wide
+      - name: Deploy and verify scaling and persistence
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/nvda-k8s
+          bash scripts/verify_kubernetes.sh 2>&1 | tee /tmp/nvda-k8s/verification.txt
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          mkdir -p /tmp/nvda-k8s
+          kubectl -n nvda-bonus get all,pvc,endpointslice -o wide > /tmp/nvda-k8s/resources.txt 2>&1 || true
+          kubectl -n nvda-bonus get events --sort-by=.lastTimestamp > /tmp/nvda-k8s/events.txt 2>&1 || true
+          kubectl -n nvda-bonus logs -l app=nvda-api -c api --tail=100 --prefix > /tmp/nvda-k8s/api.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kubernetes-verification
+          path: /tmp/nvda-k8s/
+          retention-days: 30
+      - name: Remove disposable cluster
+        if: always()
+        run: kind delete cluster --name nvda-bonus

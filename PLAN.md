@@ -61,3 +61,6 @@ Data reproducibility blocker resolved by student's local DVC verification and su
 
 ## Evolution — experiment/model lifecycle
 Added fixed chronological candidate quality gate, immutable hash-verified model artifacts, atomic active manifest, prior-version rollback and MLflow tracking/export code. Both historical candidate gates passed locally, 54 tests passed including promotion/rejection/fallback. Actual MLflow installation failed in sandbox; student must run the two genuine runs and verifier on the local machine. Agent integration, concurrent lifecycle coordination and central evidence remain pending.
+
+## Evolution — deployment foundation
+Parallelized DevOps implementation while student MLflow dependencies download slowly. Offline FastAPI inspection service, shared Python image, verified packaged dataset restore, Compose services, monitoring provisioning and GitHub Actions GHCR workflow added. Sandbox restored both data objects and passed 58 API/core tests; CI queued. Actual Compose boot, MLflow integration and image publication still need verification. Replay agent and measured adaptation remain separate next work.

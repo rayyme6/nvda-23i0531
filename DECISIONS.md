@@ -35,3 +35,10 @@ Record each actual issue with date, symptom, reproduction, root cause, fix, veri
 
 ## Limitations
 Daily NVDA direction is noisy; probability estimates are uncertain and do not guarantee returns. Model and drift choices remain hypotheses until evaluated. The system is for simulated research, not trading.
+
+## Data pipeline verification and debugging — 2026-12-05
+- Input discrepancy: seven-column multi-ticker input instead of six-column NVDA CSV. Inspected header and ticker counts, filtered NVDA, retained source price/volume basis. No duplicate dates, missing values or invalid OHLCV in the 1,259 selected records. Adjustment basis remains unverified.
+- Snapshot policy: chronological prefix of 1,200 records and full 1,259 records; no fabricated changes. SHA-256, canonical SHA-256 and MD5 recorded in evidence/data_manifest.json.
+- Strict replay JSON numeric types; CSV explicitly parsed; zero volume allowed. Chronological dates rejected if duplicated or reversed. Canonical replay hash uses raw values before normalization.
+- Verification: python -m pytest -q returned 28 passed in 0.07s; both CSVs and packaged objects checked against hashes. Ingestion commit 1cfdb5d; tests and pointers 32f61ac.
+- Blocker: DVC missing; pip install failed with no available distribution in sandbox; direct git failed DNS resolution. Used GitHub connector for source commits and prepared a local package of DVC 3-format objects. Do not claim DVC pull or a fresh-clone test succeeded until run on a network-enabled development machine. Publish packaged storage and verify retrieval as documented in docs/data.md.

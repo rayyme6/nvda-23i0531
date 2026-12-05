@@ -52,3 +52,6 @@ Initial plan recorded before implementation. Subsequent changes will be appended
 
 ## Open dependencies
 Instructor historical CSV, actual roll number confirmation, Slack test destination, and individualized exercise are not yet available or verified in this repository. Replay credentials are expected only at the later session.
+
+## Evolution — data pipeline
+The supplied input is a multi-stock CSV rather than NVDA-only. Filtered 1,259 NVDA sessions from 619,040 source records; chose a 1,200-row initial prefix and full updated snapshot. Ingestion and validation implemented; 28 local tests passed. DVC metadata and content objects prepared, but actual DVC execution and publishing objects to GitHub are pending because DVC is unavailable and direct Git network access failed in the execution environment. See docs/data.md.

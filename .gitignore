@@ -1,2 +1,9 @@
 /mlops_fall_26_open_lab-main/
 /all_stocks_5yr.csv
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc

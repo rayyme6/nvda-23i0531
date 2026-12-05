@@ -3,12 +3,11 @@ set -euo pipefail
 NS=nvda-bonus
 K=(kubectl -n "$NS")
 api_pods() {
-  "${K[@]}" get pods -l app=nvda-api -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
+  "${K[@]}" get pods -l app=nvda-api -o json | python -c 'import json,sys; print("\n".join(p["metadata"]["name"] for p in json.load(sys.stdin)["items"] if not p["metadata"].get("deletionTimestamp") and any(c["type"]=="Ready" and c["status"]=="True" for c in p["status"].get("conditions",[]))))'
 }
 verify() {
   local expected="$1"
   "${K[@]}" rollout status deployment/nvda-api --timeout=300s
-  "${K[@]}" wait --for=condition=Ready pod -l app=nvda-api --timeout=300s
   "${K[@]}" get deployment,pods,svc,pvc -o wide
   local ready
   ready=$("${K[@]}" get deploy nvda-api -o jsonpath='{.status.readyReplicas}')

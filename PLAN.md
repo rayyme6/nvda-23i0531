@@ -58,3 +58,6 @@ The supplied input is a multi-stock CSV rather than NVDA-only. Filtered 1,259 NV
 
 ## Evolution — ML design and evaluation
 Data reproducibility blocker resolved by student's local DVC verification and successful fresh clone at 73bd874 (screenshot: 2 files fetched and both SHA-256 checks passed). Implemented ten causal features, two supervised candidates, causal baseline and purged chronological split. Selected shallow random forest on validation Brier, evaluated on independent historical test. 45 tests passed locally. Historical skill is marginal; no further tuning on test data. Next: actual MLflow runs, model artifact lineage, promotion/fallback and serving reload.
+
+## Evolution — experiment/model lifecycle
+Added fixed chronological candidate quality gate, immutable hash-verified model artifacts, atomic active manifest, prior-version rollback and MLflow tracking/export code. Both historical candidate gates passed locally, 54 tests passed including promotion/rejection/fallback. Actual MLflow installation failed in sandbox; student must run the two genuine runs and verifier on the local machine. Agent integration, concurrent lifecycle coordination and central evidence remain pending.

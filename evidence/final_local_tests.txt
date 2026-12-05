@@ -1,0 +1,12 @@
+docker compose run --rm --no-deps api python -m pytest -q
+ Container nvda-market-api-run-456cd98ff61f Creating 
+ Container nvda-market-api-run-456cd98ff61f Created 
+........................................................................ [ 97%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.10/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+74 passed, 1 warning in 37.69s

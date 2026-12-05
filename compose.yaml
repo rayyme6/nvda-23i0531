@@ -1,0 +1,97 @@
+name: nvda-market
+x-app: &app
+  image: ${NVDA_APP_IMAGE:-nvda-app:local}
+  build:
+    context: .
+services:
+  mlflow:
+    <<: *app
+    command: ["mlflow", "server", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--serve-artifacts", "--artifacts-destination", "/mlflow/artifacts", "--host", "0.0.0.0", "--port", "5000", "--workers", "2"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow-state:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+  api:
+    <<: *app
+    environment:
+      ROLL_NO: ${ROLL_NO:?Set ROLL_NO in .env}
+      DATA_MODE: ${DATA_MODE:-offline}
+      DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+      MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+      SESSION_ID: ${SESSION_ID:-}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      BARS_LIMIT: ${BARS_LIMIT:-750}
+      EVIDENCE_PATH: /evidence
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "8000:8000"
+    volumes:
+      - app-evidence:/evidence
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 120s
+    restart: unless-stopped
+  alert-config:
+    <<: *app
+    command: ["python", "-m", "scripts.configure_alertmanager"]
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      SLACK_CHANNEL: ${SLACK_CHANNEL:-}
+    volumes:
+      - alert-config:/config
+    restart: "no"
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    command: ["--config.file=/config/alertmanager.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - alert-config:/config:ro
+      - alert-state:/alertmanager
+    depends_on:
+      alert-config:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-state:/prometheus
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana-oss:10.1.2
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-state:/var/lib/grafana
+    restart: unless-stopped
+volumes:
+  app-evidence:
+  mlflow-state:
+  alert-config:
+  alert-state:
+  prometheus-state:
+  grafana-state:

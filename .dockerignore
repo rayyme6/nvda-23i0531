@@ -1,0 +1,14 @@
+.git
+.venv
+.pytest_cache
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+all_stocks_5yr.csv
+mlops_fall_26_open_lab-main
+nvda-data-stage.zip
+data/*.csv
+.dvc/cache
+evidence/*
+!evidence/data_manifest.json

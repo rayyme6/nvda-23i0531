@@ -1,0 +1,35 @@
+name: Tests and versioned container
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t nvda-app:local .
+      - name: Run tests in image
+        run: docker run --rm nvda-app:local python -m pytest -q
+      - name: Validate Compose
+        run: ROLL_NO=ci-test docker compose config --quiet
+      - name: Authenticate to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish immutable commit tag and latest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag nvda-app:local "$IMAGE:sha-$GITHUB_SHA"
+          docker tag nvda-app:local "$IMAGE:latest"
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+          echo "Published $IMAGE:sha-$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

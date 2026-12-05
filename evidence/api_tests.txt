@@ -1,0 +1,5 @@
+data/nvda_initial.csv: verified 1200 rows
+data/nvda.csv: verified 1259 rows
+..........................................................               [100%]
+58 passed in 3.88s
+Sandbox: Python 3.13, FastAPI 0.128.2, sklearn 1.8.0. API tests use actual fitted model and injected startup trainer; no real MLflow or Docker execution.

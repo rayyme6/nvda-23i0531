@@ -55,3 +55,6 @@ Instructor historical CSV, actual roll number confirmation, Slack test destinati
 
 ## Evolution — data pipeline
 The supplied input is a multi-stock CSV rather than NVDA-only. Filtered 1,259 NVDA sessions from 619,040 source records; chose a 1,200-row initial prefix and full updated snapshot. Ingestion and validation implemented; 28 local tests passed. DVC metadata and content objects prepared, but actual DVC execution and publishing objects to GitHub are pending because DVC is unavailable and direct Git network access failed in the execution environment. See docs/data.md.
+
+## Evolution — ML design and evaluation
+Data reproducibility blocker resolved by student's local DVC verification and successful fresh clone at 73bd874 (screenshot: 2 files fetched and both SHA-256 checks passed). Implemented ten causal features, two supervised candidates, causal baseline and purged chronological split. Selected shallow random forest on validation Brier, evaluated on independent historical test. 45 tests passed locally. Historical skill is marginal; no further tuning on test data. Next: actual MLflow runs, model artifact lineage, promotion/fallback and serving reload.

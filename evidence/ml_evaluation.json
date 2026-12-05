@@ -44,7 +44,7 @@
       "accuracy": 0.5587044534412956,
       "balanced_accuracy": 0.4916059870550162,
       "brier": 0.24825461088618986,
-      "coverage": 1,
+      "coverage": 1.0,
       "up_fraction": 0.582995951417004
     },
     "logistic": {
@@ -52,7 +52,7 @@
       "accuracy": 0.4777327935222672,
       "balanced_accuracy": 0.5023260517799353,
       "brier": 0.2546378171455729,
-      "coverage": 1,
+      "coverage": 1.0,
       "up_fraction": 0.582995951417004
     },
     "forest": {
@@ -60,7 +60,7 @@
       "accuracy": 0.5182186234817814,
       "balanced_accuracy": 0.49696601941747576,
       "brier": 0.24822999949340172,
-      "coverage": 1,
+      "coverage": 1.0,
       "up_fraction": 0.582995951417004
     }
   },
@@ -71,7 +71,7 @@
       "accuracy": 0.5443548387096774,
       "balanced_accuracy": 0.4832305958772453,
       "brier": 0.24974315416735152,
-      "coverage": 1,
+      "coverage": 1.0,
       "up_fraction": 0.5685483870967742
     },
     "baseline60": {
@@ -79,16 +79,16 @@
       "accuracy": 0.5403225806451613,
       "balanced_accuracy": 0.4886988798303175,
       "brier": 0.24989471326164878,
-      "coverage": 1,
+      "coverage": 1.0,
       "up_fraction": 0.5685483870967742
     }
   },
   "test_brier_skill": 0.0006064917993625629,
   "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
   "versions": {
-    "sklearn": "1.8.0",
+    "sklearn": "1.7.2",
     "pandas": "2.2.3",
-    "numpy": "2.3.5"
+    "numpy": "2.2.6"
   },
   "offline_smoke_prediction": {
     "as_of": "2018-02-07",

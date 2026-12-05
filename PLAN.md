@@ -70,3 +70,6 @@ CI run 47491852208 succeeded: 59 tests including real MLflow integration, Compos
 
 ## Evolution — monitoring/adaptation
 Replay CI green: 68 tests and SHA image published. Freeze drift profile with fitted model; add measured gauges and dashboard queries, local fault injection plus actual MLflow adaptation fixtures. Full monitoring CI and approved Slack delivery pending verification.
+
+## Evolution — final verification and optional Kubernetes
+Local Compose passed 74 tests; Slack firing/resolved delivery and API recovery confirmed. Renamed repository and updated manifest. Instructor clarification recorded in challenge.md. Optional Kind offline deployment and scaling verified in Actions run 47498950200: one to three ready replicas, 12/12 concurrent requests per stage, common model version persisted after restart. The temporary cluster is not seven-day hosting; live availability requirement remains to be clarified and arranged.

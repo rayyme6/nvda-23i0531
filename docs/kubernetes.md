@@ -12,3 +12,6 @@ To reproduce on a host with Docker, Kind v0.27.0 and kubectl v1.32.2:
 The script verifies one ready pod and Service endpoint, scales to three ready pods and endpoints, checks real health/readiness/preview in each pod and twelve concurrent Service requests, confirms the common model version, scales back and restarts the deployment to verify persistence. Workflow logs and downloadable diagnostics are actual evidence only when the run succeeds. No central requests or Slack credentials are used in this cluster.
 
 **Do not scale the replay agent:** it uses local SQLite state and has no distributed leader election. Keep the verified Compose stack as the single active replay deployment. The bonus cluster does not include the monitoring stack, which is separately implemented and verified in Compose. CI deletes the cluster after the test; it is not public hosting or seven-day availability.
+
+## Executed evidence
+[Successful GitHub Actions run 47498950200](https://github.com/rayyme6/nvda-23i0531/actions/runs/47498950200) verified all stages. See [captured execution log](../evidence/kubernetes_ci.txt). The first run failed during pod restart verification; the corrected script excludes terminating/unready pods. The CI cluster was deleted after completion.

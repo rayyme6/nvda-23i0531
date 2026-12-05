@@ -87,3 +87,6 @@ The assistant first attempted the test suite in the existing host virtual enviro
 ## Final local verification and repository naming — 2026-12-05
 - Student verified actual Slack firing/resolved notifications, notification count 2 to 3 with zero failures, and API recovery; commit 27b2f0c. Local container test rerun: 74 passed, one dependency deprecation warning, 37.69s; healthy deployment evidence commit dbaf2fe.
 - Student renamed public repository to `rayyme6/nvda-23i0531`. Updated submission URL, OCI source label, example registry reference and current documentation. Historical run evidence remains unchanged; preserve running containers and existing local image until new package publication is verified. Individualized challenge and authorized private replay remain pending.
+
+## Kubernetes bonus verification
+The initial run 47498922043 scaled successfully but failed on restart verification because the test selected a completed pod (cannot exec into a container in a completed pod; current phase is Succeeded). Commit 08de000 filters terminating/unready pods. Corrected run 47498950200 completed successfully; actual logs in evidence/kubernetes_ci.txt. Offline replicas only, same node and shared PVC; no replay scaling or multi-node availability claimed.

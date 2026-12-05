@@ -10,7 +10,7 @@ Requirements: Docker Engine, Docker Compose, Git. From repository root:
 
 Default offline mode needs no central credentials. The build restores both verified DVC snapshots from Git-packaged content-addressed objects. The app and MLflow server share the same pinned Python image. The app automatically loads a persisted model or trains and tracks a bootstrap version using the development data. MLflow uses a separate persistent SQLite database and artifact volume.
 
-Replay starts automatically when `DATA_MODE=replay`, `MARKET_API_URL`, `MARKET_API_TOKEN` and `SESSION_ID` are configured. Use offline mode and local fixtures during development. Keep runtime credentials in `.env`. The [CI monitoring log](evidence/ci_monitoring.txt) records image publication, Compose startup and persistence, and the local Alertmanager route. The Slack delivery check requires the approved webhook.
+Replay starts automatically when `DATA_MODE=replay`, `MARKET_API_URL`, `MARKET_API_TOKEN` and `SESSION_ID` are configured. Use offline mode and local fixtures during development. Keep runtime credentials in `.env`. The [CI monitoring log](evidence/ci_monitoring.txt) records image publication, Compose startup and persistence, and the local Alertmanager route. Actual Slack firing and resolved notifications were verified locally; see [verification output](evidence/monitoring_slack.txt) and [Slack screenshot](evidence/slack_notification.png). The webhook remains private.
 
 ## Inspect
 
@@ -34,6 +34,14 @@ The latest central-attempt endpoint returns 404 before a real attempt; the previ
 | Alertmanager | http://localhost:9093 |
 
 Grafana initial username admin; change GRAFANA_ADMIN_PASSWORD in private .env. Set the approved SLACK_WEBHOOK_URL privately for delivery. Empty webhook uses a local receiver and does not demonstrate Slack delivery.
+
+## Verification evidence
+
+- [Local container tests](evidence/final_local_tests.txt): 74 passed, one dependency deprecation warning.
+- [Local deployment](evidence/final_local_deployment.txt): healthy API and MLflow, running monitoring services and ready model.
+- [Fresh checkout and portable model reload](evidence/fresh_checkout.txt).
+- [Measured mock adaptation](evidence/mock_replay/ci_adaptation.txt).
+- Current registry path for successful post-rename CI publications: `ghcr.io/rayyme6/nvda-23i0531`. Historical evidence retains the image names and commit IDs actually used in the checks.
 
 ## Reproduce development experiments
 

@@ -83,3 +83,7 @@ Freeze fitted quantile bins and counts in candidate manifest so corrected market
 The assistant first attempted the test suite in the existing host virtual environment. Collection failed because HTTPX was absent and the installed FastAPI and Starlette differed from the deployment pins. GitHub Actions provided the relevant comparison by building from the pinned requirements and running all 74 tests. Its job log also confirmed Compose persistence, all 14 dashboard queries, the local Alertmanager route and GHCR publication. The local MLflow export was checked independently by downloading both tracked artifacts, comparing their hashes and reloading the selected model.
 
 `prompts.jsonl` quotes the available assistant conversation. Its timestamps record when the entries were written. Earlier lab turns require the original transcript to expand the log.
+
+## Final local verification and repository naming — 2026-12-05
+- Student verified actual Slack firing/resolved notifications, notification count 2 to 3 with zero failures, and API recovery; commit 27b2f0c. Local container test rerun: 74 passed, one dependency deprecation warning, 37.69s; healthy deployment evidence commit dbaf2fe.
+- Student renamed public repository to `rayyme6/nvda-23i0531`. Updated submission URL, OCI source label, example registry reference and current documentation. Historical run evidence remains unchanged; preserve running containers and existing local image until new package publication is verified. Individualized challenge and authorized private replay remain pending.

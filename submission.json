@@ -1,6 +1,6 @@
 {
   "roll_no": "23i0531",
-  "repo_url": "https://github.com/rayyme6/MLOPs-Activity-23i0531-B",
+  "repo_url": "https://github.com/rayyme6/nvda-23i0531",
   "plan_path": "PLAN.md",
   "compose_path": "compose.yaml",
   "test_command": "make test",

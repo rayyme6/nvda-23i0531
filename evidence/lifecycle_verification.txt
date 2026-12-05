@@ -1,0 +1,4 @@
+MLflow run verified: 18b4eb8a1f9e4734bb8723bedd8aa8c9 PROMOTED c6d839b21e8dd0aa9d3c474eeea06379134573d09eed302d9d9bd46347a0a981
+MLflow run verified: 9a02844819b1472da992b10c64ce71ac PROMOTED 658cfde15398da0c38236f537854a439f638b6d87f16664240e451b1047963c0
+Serving version: nvda-18b4eb8a1f9e4734bb8723bedd8aa8c9 trained through: 2017-12-21
+Reloaded prediction: {'as_of': '2018-02-07', 'direction': 'UP', 'probability_up': 0.618081823164732}

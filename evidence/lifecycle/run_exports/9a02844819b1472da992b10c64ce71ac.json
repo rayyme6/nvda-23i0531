@@ -1,0 +1,62 @@
+{
+  "run_id": "9a02844819b1472da992b10c64ce71ac",
+  "experiment_id": "807175565679884234",
+  "status": "FINISHED",
+  "params": {
+    "validation_first": "2017-08-17",
+    "ccp_alpha": "0.0",
+    "oob_score": "False",
+    "min_weight_fraction_leaf": "0.0",
+    "lineage_dvc_md5": "64c054f7bf6063cec9fabaf2054d1186",
+    "snapshot_through": "2017-11-10",
+    "min_impurity_decrease": "0.0",
+    "fitting_data_sha256": "10ebbd437feb59d519a0e14bdbc80d3efd33d7c8be78af6c941a92814a10cf2a",
+    "data_sha256": "b39314e5116052f3498c4c1cad4e7812ba5a2c3f60dbbb70ea1234cc8ef186a9",
+    "n_estimators": "200",
+    "warm_start": "False",
+    "min_samples_split": "2",
+    "n_jobs": "1",
+    "trained_through": "2017-08-16",
+    "max_leaf_nodes": "None",
+    "max_samples": "None",
+    "class_weight": "None",
+    "monotonic_cst": "None",
+    "criterion": "gini",
+    "bootstrap": "True",
+    "lineage_csv_sha256": "ccc125eb4b677d7d6780618d9037185df99a30e39826ca21461aee9e22f5d546",
+    "min_samples_leaf": "30",
+    "max_features": "sqrt",
+    "training_rows": "1118",
+    "validation_last_label": "2017-11-10",
+    "random_state": "42",
+    "max_depth": "3",
+    "lineage_dataset_path": "data/nvda_initial.csv",
+    "verbose": "0"
+  },
+  "metrics": {
+    "candidate_n": 60.0,
+    "baseline_up_fraction": 0.6166666666666667,
+    "baseline_accuracy": 0.5833333333333334,
+    "candidate_up_fraction": 0.6166666666666667,
+    "baseline_coverage": 1.0,
+    "candidate_brier": 0.24949119305434844,
+    "candidate_accuracy": 0.55,
+    "candidate_coverage": 1.0,
+    "baseline_n": 60.0,
+    "baseline_balanced_accuracy": 0.47297297297297297,
+    "baseline_brier": 0.2447685185185185,
+    "candidate_balanced_accuracy": 0.46239717978848416
+  },
+  "tags": {
+    "quality_gate": "PASS",
+    "deployment": "PROMOTED",
+    "mlflow.runName": "initial_training",
+    "trigger": "initial_training"
+  },
+  "artifact_paths": [
+    "model/model.joblib",
+    "model/manifest.json"
+  ],
+  "model_version": "nvda-9a02844819b1472da992b10c64ce71ac",
+  "model_sha256": "658cfde15398da0c38236f537854a439f638b6d87f16664240e451b1047963c0"
+}

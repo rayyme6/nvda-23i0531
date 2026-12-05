@@ -1,0 +1,75 @@
+GitHub Actions run 47493122157, build-test job 145590126384
+Commit 7bb7d987894e09009ebad05a78558ac0d3d0be70
+https://github.com/rayyme6/MLOPs-Activity-23i0531-B/actions/runs/47493122157
+Image ghcr.io/rayyme6/mlops-activity-23i0531-b:sha-7bb7d987894e09009ebad05a78558ac0d3d0be70
+
+Selected job log lines
+2026-12-05T07:16:52.4180003Z 74 passed, 1 warning in 8.26s
+2026-12-05T07:17:10.3370564Z {"status":"ok","roll_no":"ci-test"}{"ready":true,"model_version":"nvda-ba383a4cd32d48799712c43701a4ddc7"}{"as_of":"2018-02-07","direction":"UP","probability_up":0.6177840364983288,"mode":"offline","model_version":"nvda-ba383a4cd32d48799712c43701a4ddc7","trained_through":"2017-11-08"}Persistent model version verified: nvda-ba383a4cd32d48799712c43701a4ddc7
+2026-12-05T07:18:12.9754659Z {
+2026-12-05T07:18:12.9755024Z   "timestamp_utc": "2026-12-05T07:17:31.729877+00:00",
+2026-12-05T07:18:12.9755490Z   "dashboard": "NVDA Operations",
+2026-12-05T07:18:12.9755725Z   "queries_verified": [
+2026-12-05T07:18:12.9755910Z     {
+2026-12-05T07:18:12.9756090Z       "panel": "Data quality failures",
+2026-12-05T07:18:12.9756426Z       "query": "increase(nvda_data_validation_failures_total[5m])"
+2026-12-05T07:18:12.9756709Z     },
+2026-12-05T07:18:12.9756864Z     {
+2026-12-05T07:18:12.9757041Z       "panel": "Drift state",
+2026-12-05T07:18:12.9757258Z       "query": "nvda_drift_detected"
+2026-12-05T07:18:12.9757470Z     },
+2026-12-05T07:18:12.9757622Z     {
+2026-12-05T07:18:12.9757791Z       "panel": "Accepted predictions",
+2026-12-05T07:18:12.9758069Z       "query": "sum by (status) (nvda_predictions_total)"
+2026-12-05T07:18:12.9758323Z     },
+2026-12-05T07:18:12.9758471Z     {
+2026-12-05T07:18:12.9758637Z       "panel": "Submission failures",
+2026-12-05T07:18:12.9758909Z       "query": "increase(nvda_submission_failures_total[5m])"
+2026-12-05T07:18:12.9759171Z     },
+2026-12-05T07:18:12.9759325Z     {
+2026-12-05T07:18:12.9759517Z       "panel": "Event latency p95 (seconds)",
+2026-12-05T07:18:12.9759877Z       "query": "histogram_quantile(0.95, sum by (le) (rate(nvda_prediction_latency_seconds_bucket[5m])))"
+2026-12-05T07:18:12.9760386Z     },
+2026-12-05T07:18:12.9760485Z     {
+2026-12-05T07:18:12.9760592Z       "panel": "Retraining outcomes",
+2026-12-05T07:18:12.9760767Z       "query": "sum by (outcome) (nvda_model_retrains_total)"
+2026-12-05T07:18:12.9760931Z     },
+2026-12-05T07:18:12.9761025Z     {
+2026-12-05T07:18:12.9761133Z       "panel": "Model ready",
+2026-12-05T07:18:12.9761269Z       "query": "nvda_model_ready"
+2026-12-05T07:18:12.9761405Z     },
+2026-12-05T07:18:12.9761503Z     {
+2026-12-05T07:18:12.9761617Z       "panel": "API scrape availability",
+2026-12-05T07:18:12.9761772Z       "query": "up{job=\"nvda-api\"}"
+2026-12-05T07:18:12.9761910Z     },
+2026-12-05T07:18:12.9762006Z     {
+2026-12-05T07:18:12.9762119Z       "panel": "Feature distribution PSI",
+2026-12-05T07:18:12.9762270Z       "query": "nvda_drift_psi"
+2026-12-05T07:18:12.9762399Z     },
+2026-12-05T07:18:12.9762497Z     {
+2026-12-05T07:18:12.9762609Z       "panel": "Matured Brier score",
+2026-12-05T07:18:12.9762763Z       "query": "nvda_matured_brier"
+2026-12-05T07:18:12.9762899Z     },
+2026-12-05T07:18:12.9762995Z     {
+2026-12-05T07:18:12.9763103Z       "panel": "Matured baseline Brier",
+2026-12-05T07:18:12.9763262Z       "query": "nvda_matured_baseline_brier"
+2026-12-05T07:18:12.9763408Z     },
+2026-12-05T07:18:12.9763508Z     {
+2026-12-05T07:18:12.9763628Z       "panel": "Matured accepted predictions",
+2026-12-05T07:18:12.9763790Z       "query": "nvda_matured_predictions"
+2026-12-05T07:18:12.9764060Z     },
+2026-12-05T07:18:12.9764159Z     {
+2026-12-05T07:18:12.9764267Z       "panel": "Pending retraining",
+2026-12-05T07:18:12.9764415Z       "query": "nvda_retraining_pending"
+2026-12-05T07:18:12.9764556Z     },
+2026-12-05T07:18:12.9764660Z     {
+2026-12-05T07:18:12.9764770Z       "panel": "Pending evidence uploads",
+2026-12-05T07:18:12.9764923Z       "query": "nvda_evidence_pending"
+2026-12-05T07:18:12.9765060Z     }
+2026-12-05T07:18:12.9765303Z   ]
+2026-12-05T07:18:12.9765408Z }
+2026-12-05T07:18:12.9765579Z Prometheus NVDAAPIUnavailable firing; Alertmanager received active alert.
+2026-12-05T07:18:12.9765811Z Local route only; no Slack delivery claimed.
+2026-12-05T07:18:12.9765969Z API restarted and ready.
+2026-12-05T07:18:30.2728057Z sha-7bb7d987894e09009ebad05a78558ac0d3d0be70: digest: sha256:ced9c347effcf7e5ac0dcaea2f3bcc4d5a4f65fd7b1eb5d64243bde643736e40 size: 856
+2026-12-05T07:18:31.6191458Z latest: digest: sha256:ced9c347effcf7e5ac0dcaea2f3bcc4d5a4f65fd7b1eb5d64243bde643736e40 size: 856

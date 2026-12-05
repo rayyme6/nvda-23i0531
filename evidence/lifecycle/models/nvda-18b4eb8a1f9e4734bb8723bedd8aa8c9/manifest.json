@@ -1,0 +1,136 @@
+{
+  "trained_through": "2017-12-21",
+  "snapshot_through": "2018-02-07",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "fitting_data_sha256": "843f0756476e2402c2036bb36b4f153d1b9682c26b5c16684f1dd02e236f8171",
+  "training_rows": 1207,
+  "drift_reference": {
+    "ret1": {
+      "cuts": [
+        -0.010277624563338804,
+        -0.001412516992700552,
+        0.004494920344033252,
+        0.014587312347578553
+      ],
+      "counts": [
+        242,
+        241,
+        241,
+        241,
+        242
+      ],
+      "n": 1207
+    },
+    "volatility20": {
+      "cuts": [
+        0.012629309960157063,
+        0.015557853603351103,
+        0.01881663554343231,
+        0.02462151070215446
+      ],
+      "counts": [
+        242,
+        241,
+        241,
+        241,
+        242
+      ],
+      "n": 1207
+    },
+    "range_pct": {
+      "cuts": [
+        0.015130150065294484,
+        0.019170354566697155,
+        0.02410561280087271,
+        0.031246197099639595
+      ],
+      "counts": [
+        242,
+        241,
+        241,
+        241,
+        242
+      ],
+      "n": 1207
+    },
+    "volume_relative": {
+      "cuts": [
+        -0.3076462361290613,
+        -0.1334726559367361,
+        0.04395046364069201,
+        0.2820041831370375
+      ],
+      "counts": [
+        242,
+        241,
+        241,
+        241,
+        242
+      ],
+      "n": 1207
+    }
+  },
+  "validation_first": "2017-12-22",
+  "validation_last_label": "2018-02-07",
+  "validation_metrics": {
+    "n": 30,
+    "accuracy": 0.6,
+    "balanced_accuracy": 0.49282296650717705,
+    "brier": 0.22940928885404752,
+    "coverage": 1.0,
+    "up_fraction": 0.6333333333333333
+  },
+  "baseline_metrics": {
+    "n": 30,
+    "accuracy": 0.6333333333333333,
+    "balanced_accuracy": 0.5,
+    "brier": 0.23703703703703702,
+    "coverage": 1.0,
+    "up_fraction": 0.6333333333333333
+  },
+  "incumbent_metrics": {
+    "n": 30,
+    "accuracy": 0.5333333333333333,
+    "balanced_accuracy": 0.42105263157894735,
+    "brier": 0.23056626550358444,
+    "coverage": 1.0,
+    "up_fraction": 0.6333333333333333
+  },
+  "quality_gate": {
+    "passed": true,
+    "reasons": [],
+    "criteria": {
+      "bootstrap_window": 60,
+      "update_window": 30,
+      "min_train": 200,
+      "min_each_class": 5,
+      "baseline_brier_margin": 0.02,
+      "incumbent_brier_margin": 0.0
+    }
+  },
+  "model_version": "nvda-18b4eb8a1f9e4734bb8723bedd8aa8c9",
+  "mlflow_run_id": "18b4eb8a1f9e4734bb8723bedd8aa8c9",
+  "model_family": "forest",
+  "lineage": {
+    "dataset_path": "data/nvda.csv",
+    "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+    "csv_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48"
+  },
+  "trigger": "changed_snapshot",
+  "incumbent_version": "nvda-9a02844819b1472da992b10c64ce71ac",
+  "model_path": "models/nvda-18b4eb8a1f9e4734bb8723bedd8aa8c9/model.joblib",
+  "model_sha256": "c6d839b21e8dd0aa9d3c474eeea06379134573d09eed302d9d9bd46347a0a981",
+  "sklearn_version": "1.7.2",
+  "features": [
+    "ret1",
+    "ret5",
+    "ret20",
+    "volatility5",
+    "volatility20",
+    "range_pct",
+    "intraday",
+    "overnight",
+    "volume_relative",
+    "up60"
+  ]
+}

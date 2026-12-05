@@ -9,16 +9,18 @@ Deploy the exact validated fitted model, not a post-gate refit. Model version de
 Initial: train 1118, cutoff 2017-08-16, validation 60 from 2017-08-17; Brier 0.24949119305434844 vs baseline 0.2447685185185185, pass. Update: train 1207, cutoff 2017-12-21, validation 30 from 2017-12-22; candidate Brier 0.22942702588090177 vs incumbent 0.23056626550358444 and baseline 0.23703703703703702, pass. Both use already inspected historical development data, not private replay. Latest updated-model smoke prediction P(UP)=0.618081823164732, with no known future label. 54 tests passed in 3.13s, including actual serialized promotion/reload, a deliberately poor trained DummyClassifier rejection (test only), corruption fallback, explicit rollback, insufficient data, and invalid metric rejection. Tests use temporary storage and the real two DVC snapshots. No fabricated run IDs or MLflow artifacts: unit-test IDs are explicitly test-only.
 
 ## Genuine MLflow execution on student machine
-MLflow 2.22.2 was unavailable from the sandbox package index, so the real tracking integration must be run locally. Keep Python 3.10-compatible ML dependencies. From repository root with the existing venv active:
+Both historical snapshots were trained through MLflow 2.22.2, and both candidates passed their gates. The run exports, immutable model files, active manifest and promotion log are in `evidence/lifecycle/`. The active manifest identifies the updated snapshot and its validation Brier loss of 0.22941 versus 0.23057 for the incumbent. See `evidence/lifecycle_verification.txt` for the tracking-store and artifact verification. After restoring the DVC data, a fresh clone can verify the portable exports and load the model with `python -m scripts.verify_lifecycle --exports-only`.
+
+To reproduce the two runs with a fresh local tracking store, use Python 3.10 and run:
 
     python -m pip install -r requirements.txt
     dvc pull
     python -m pytest -q
-    python -m scripts.train --demo
-    python -m scripts.verify_lifecycle
+    python -m scripts.train --demo --root evidence/lifecycle-repeat
+    python -m scripts.verify_lifecycle --root evidence/lifecycle-repeat
 
-The demo needs a fresh evidence/lifecycle directory. For another experiment use --root evidence/lifecycle-repeat on both scripts. Default local file tracking uses evidence/lifecycle/mlruns; optionally set MLFLOW_TRACKING_URI to a running tracking server before both commands. MLflow logs actual model parameters, validation metrics, lineage, the exact artifact and its manifest. The verifier reads real runs, downloads and compares artifact SHA-256, and reloads the active model. Local tracking UI:
+The demo needs a fresh lifecycle directory. File tracking uses `mlruns/` under the chosen root by default. Set `MLFLOW_TRACKING_URI` before both commands to use a running tracking server. MLflow logs parameters, validation metrics, lineage, the exact artifact and its manifest. The verifier reads the run records, downloads and compares artifact SHA-256, and reloads the active model. To inspect the local lab runs on the machine that created them:
 
     mlflow ui --backend-store-uri "$PWD/evidence/lifecycle/mlruns" --host 127.0.0.1 --port 5000
 
-Open http://localhost:5000. Keep the raw local MLflow store for inspection; portable run_exports/*.json are read back from the real client, not hand-written, and the matching model bytes and manifests can be committed with promotions.jsonl and model_manifest.json for grading. Do not commit credentials or a private external tracking URI. The default local store is ignored because it contains machine-specific artifact paths and duplicates the exported models. If necessary provide the instructor access to the original local tracking store or export it separately. Actual MLflow run IDs and deployed manifest are pending execution, not present in this commit.
+Open http://localhost:5000. The exported JSON comes from the MLflow client. The local file store contains absolute paths and duplicate artifacts, so it is excluded from Git. Compose uses its own tracking store and evidence volume. Its live model version is available from `/ready`, and its manifest is at `/evidence/lifecycle/model_manifest.json` inside the API container.

@@ -1,0 +1,7 @@
+GitHub Actions run 47491607346, job 145585401431, head 338c548562598a83b3b7834b22c919bd8a0b879d
+https://github.com/rayyme6/MLOPs-Activity-23i0531-B/actions/runs/47491607346
+Observed steps: Build image success; Run tests in image success; Validate Compose success; Authenticate to GHCR success; Publish immutable commit tag and latest failure.
+2026-12-05T06:59:12.9907471Z 58 passed, 1 warning in 3.16s
+2026-12-05T06:59:21.6008245Z error from registry: denied
+2026-12-05T06:59:21.6008781Z denied
+2026-12-05T06:59:21.6036810Z ##[error]Process completed with exit code 1.

@@ -16,6 +16,31 @@ jobs:
         run: docker run --rm nvda-app:local python -m pytest -q
       - name: Validate Compose
         run: ROLL_NO=ci-test docker compose config --quiet
+      - name: Smoke test Compose API and MLflow persistence
+        env:
+          ROLL_NO: ci-test
+          DATA_MODE: offline
+        run: |
+          docker compose up --no-build -d mlflow api
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/ready > /tmp/ready-before.json; then break; fi
+            sleep 3
+          done
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/ready
+          curl -fsS http://localhost:8000/prediction/preview
+          docker compose restart api
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/ready > /tmp/ready-after.json; then break; fi
+            sleep 3
+          done
+          python -c 'import json; a=json.load(open("/tmp/ready-before.json")); b=json.load(open("/tmp/ready-after.json")); assert a["ready"] and b["ready"] and a["model_version"]==b["model_version"]; print("Persistent model version verified:", b["model_version"])'
+      - name: Compose diagnostic logs
+        if: always()
+        run: ROLL_NO=ci-test docker compose ps && ROLL_NO=ci-test docker compose logs --tail=50 mlflow api
+      - name: Clean CI containers
+        if: always()
+        run: ROLL_NO=ci-test docker compose down -v
       - name: Authenticate to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
